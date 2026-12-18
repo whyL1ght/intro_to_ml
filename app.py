@@ -76,19 +76,27 @@ label, [data-testid="stWidgetLabel"] p { color: var(--ink) !important; font-weig
 .st-key-explain { background: #fff; border: none !important; border-radius: 30px; padding: 1.3rem 1.5rem !important; box-shadow: var(--shadow); }
 
 /* widgets */
-.stTabs [data-baseweb="tab-list"] { gap: .2rem; background: #fff; border: 1px solid var(--line); padding: .25rem; border-radius: 999px; width: fit-content; box-shadow: 0 2px 8px -4px rgba(11,79,53,.2); }
-.stTabs [data-baseweb="tab"] { background: transparent; border: none; border-radius: 999px; padding: .4rem 1.05rem; height: auto; color: var(--g800); font-weight: 600; }
-.stTabs [data-baseweb="tab"] p { font-weight: 600; font-size: .85rem; }
-.stTabs [aria-selected="true"] { background: var(--g900) !important; color: #fff !important; }
-.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
-div.stButton > button { border-radius: 999px; font-weight: 600; font-size: .82rem; padding: .45rem 1rem; white-space: nowrap; border: 1.5px solid transparent; }
+/* tabs: segmented pill control (works for old baseweb and new react-aria tabs) */
+[data-testid="stTabs"] [role="tablist"] { display: inline-flex; gap: .2rem; width: fit-content; height: auto; padding: .25rem; background: #fff; border: 1px solid var(--line);
+                                          border-radius: 999px; box-shadow: 0 2px 8px -4px rgba(11,79,53,.2); overflow: visible; }
+[data-testid="stTabs"] [role="tablist"]::before, [data-testid="stTabs"] [role="tablist"]::after { display: none !important; }
+[data-testid="stTabs"] [role="tab"] { background: transparent; border: none; border-radius: 999px; padding: .45rem 1.1rem !important; height: auto; margin: 0; color: var(--g800);
+                                      transition: background-color .25s ease, color .25s ease, box-shadow .25s ease; cursor: pointer; }
+[data-testid="stTabs"] [role="tab"] p { font-weight: 600; font-size: .85rem; color: inherit; margin: 0; white-space: nowrap; }
+[data-testid="stTabs"] [role="tab"]:hover { background: var(--mint); }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background: var(--g900) !important; color: #fff !important; box-shadow: 0 4px 12px -4px rgba(11,79,53,.55); }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] p { color: #fff; }
+[data-testid="stTabs"] [role="tab"]::before, [data-testid="stTabs"] [role="tab"]::after,
+[data-testid="stTabs"] .react-aria-SelectionIndicator, [data-baseweb="tab-highlight"], [data-baseweb="tab-border"] { display: none !important; }
+div.stButton > button { border-radius: 999px; font-weight: 600; font-size: .82rem; padding: .45rem .5rem; white-space: nowrap; border: 1.5px solid transparent; }
+div.stButton > button [data-testid="stMarkdownContainer"] { overflow: visible !important; text-overflow: clip !important; }
 div.stButton > button p { font-size: .82rem; font-weight: 600; }
 div.st-key-ex_steady button { background: #DDF6E6 !important; color: #15803D !important; }
 div.st-key-ex_risk button { background: #FDE3E1 !important; color: #C62828 !important; }
 div.st-key-ex_typ button { background: #FEF0D0 !important; color: #A16207 !important; }
 div.stButton > button:hover { background: var(--g900) !important; color: #fff !important; }
 [data-testid="stRadio"] [role="radiogroup"] { gap: .9rem; }
-[data-baseweb="select"] > div, [data-testid="stNumberInput"] > div > div { background: #F2F7F4 !important; border: none !important; border-radius: 12px; }
+[data-baseweb="select"] > div, [data-testid="stSelectbox"] [role="group"], [data-testid="stNumberInput"] > div > div { background: #F2F7F4 !important; border: none !important; border-radius: 12px; }
 [data-testid="stSlider"] [data-baseweb="slider"] > div > div { background: #DDE8E2; }
 
 /* result panel */
