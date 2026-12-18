@@ -99,6 +99,15 @@ div.stButton > button:hover { background: var(--g900) !important; color: #fff !i
 [data-baseweb="select"] > div, [data-testid="stSelectbox"] [role="group"], [data-testid="stNumberInput"] > div > div { background: #F2F7F4 !important; border: none !important; border-radius: 12px; }
 [data-testid="stSlider"] [data-baseweb="slider"] > div > div { background: #DDE8E2; }
 
+div.st-key-predict button { background: var(--g900) !important; color: #fff !important; font-size: 1rem; padding: .85rem 1rem; box-shadow: 0 12px 26px -12px rgba(11,79,53,.7); }
+div.st-key-predict button p { font-size: 1rem; font-weight: 700; }
+div.st-key-predict button:hover { background: var(--g800) !important; }
+.gc-empty { text-align: center; padding: 3rem 1.5rem; }
+.gc-dash { font-size: 4rem; font-weight: 800; color: #C5D9CE; line-height: 1; }
+.gc-empty-t { font-weight: 800; font-size: 1.2rem; margin-top: .8rem; }
+.gc-empty-s { color: var(--muted); font-size: .9rem; margin-top: .4rem; line-height: 1.5; }
+.gc-stale { background: #FFF4D6; color: #7A5A00; border-radius: 16px; padding: .7rem 1rem; font-size: .84rem; margin: -.2rem 0 1rem; font-weight: 500; }
+
 /* result panel */
 [data-testid="stColumn"]:has(.gc-sticky) { position: sticky; top: 1rem; align-self: flex-start; }
 [data-testid="stHorizontalBlock"]:has(.gc-sticky) { align-items: flex-start; }
@@ -163,8 +172,15 @@ EXAMPLES = {
 
 
 def set_values(values):
+    """Example buttons: fill in the form and show the prediction straight away."""
     for c in FEATURES:
         st.session_state[c] = values[c]
+    st.session_state["result_for"] = {c: values[c] for c in FEATURES}
+
+
+def do_predict():
+    """Predict button: remember the answers the prediction was made for."""
+    st.session_state["result_for"] = {c: st.session_state[c] for c in FEATURES}
 
 
 for c in FEATURES:
@@ -261,15 +277,15 @@ def whatif_html(values):
 
 
 # ================================================================ PAGE
-values = current_values()
-raw, grade = predict(model, values)
+res = st.session_state.get("result_for")          # answers at the moment Predict was pressed
+raw, grade = predict(model, res) if res is not None else (None, None)
 guess_gain = (1 - RMSE / META["mean_guess_rmse"]) * 100
 
 st.html(f"""
 <div class="gc-top">
   <div class="gc-logo">GradeCast</div>
   <div class="gc-nav"><span>Team 9</span><span>Intro to ML</span><span>Linear regression</span></div>
-  <div class="gc-live">Predicted G3 <b>{grade:.1f}</b></div>
+  <div class="gc-live">Predicted G3 <b>{"—" if grade is None else f"{grade:.1f}"}</b></div>
 </div>""")
 hero_l, hero_r = st.columns([1.5, 1], gap="large", vertical_alignment="center")
 with hero_l:
@@ -277,7 +293,7 @@ with hero_l:
 with hero_r:
     st.html("""
 <div class="gc-lead">Predicts a secondary-school student’s <b>final Portuguese grade (0–20)</b> from background,
-study habits and lifestyle. Change any answer and the prediction updates instantly.</div>""")
+study habits and lifestyle. Fill in the student profile and press <b>Predict</b>.</div>""")
 st.html(f"""
 <div class="gc-stats">
   <div class="gc-stat"><b>{META['n_train']}</b><span>students in training</span></div>
@@ -290,7 +306,7 @@ left, right = st.columns([1.2, 1], gap="large")
 
 with left:
     st.html('<div class="gc-h gc-formmark"><span class="gc-step">1</span>Student profile</div>'
-            '<div class="gc-sub">Pick an example student or fill in the answers.</div>')
+            '<div class="gc-sub">Pick an example student or fill in the answers, then press Predict.</div>')
     e1, e2, e3 = st.columns(3)
     e1.button("Steady student", on_click=set_values, args=(EXAMPLES["steady"],), use_container_width=True, key="ex_steady")
     e2.button("At-risk student", on_click=set_values, args=(EXAMPLES["risk"],), use_container_width=True, key="ex_risk")
@@ -340,16 +356,26 @@ with left:
             scale("Walc", 1, 5, "1 = very low, 5 = very high")
             scale("health", 1, 5, "1 = very bad, 5 = very good")
 
+    st.write("")
+    st.button("Predict final grade", on_click=do_predict, type="primary", use_container_width=True, key="predict")
+
 with right:
     st.html('<div class="gc-h gc-sticky"><span class="gc-step">2</span>Prediction</div>')
-    st.html(gauge_html(grade, raw))
-    parts, base = contributions(model, META, values)
-    with st.container(border=True, key="explain"):
-        w1, w2 = st.tabs(["Why this grade?", "What if…?"])
-        with w1:
-            st.html('<div class="gc-sub">The 6 answers that moved this prediction most.</div>' + factors_html(parts, base, raw))
-        with w2:
-            st.html('<div class="gc-sub">Same student, one answer changed.</div>' + whatif_html(values))
+    if res is None:
+        st.html("""<div class="gc-card gc-empty"><div class="gc-dash">—</div>
+<div class="gc-empty-t">Your prediction appears here</div>
+<div class="gc-empty-s">Choose an example student or fill in the profile, then press <b>Predict final grade</b>.</div></div>""")
+    else:
+        st.html(gauge_html(grade, raw))
+        if res != current_values():
+            st.html('<div class="gc-stale">You changed the profile. Press <b>Predict final grade</b> to update the prediction.</div>')
+        parts, base = contributions(model, META, res)
+        with st.container(border=True, key="explain"):
+            w1, w2 = st.tabs(["Why this grade?", "What if…?"])
+            with w1:
+                st.html('<div class="gc-sub">The 6 answers that moved this prediction most.</div>' + factors_html(parts, base, raw))
+            with w2:
+                st.html('<div class="gc-sub">Same student, one answer changed.</div>' + whatif_html(res))
 
 st.html(f"""
 <div class="gc-foot">
