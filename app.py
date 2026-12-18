@@ -161,9 +161,9 @@ div.st-key-predict button:hover { background: var(--g800) !important; }
 
 # ---------------------------------------------------------------- examples
 EXAMPLES = {
-    "steady": dict(TYPICAL, school="GP", sex="F", age=17, address="U", Medu=4, Fedu=3,
-                   Mjob="teacher", studytime=3, failures=0, higher="yes", internet="yes",
-                   schoolsup="no", famsup="yes", goout=2, Dalc=1, Walc=1, absences=2,
+    "steady": dict(TYPICAL, school="GP", sex="F", age=17, address="U", Medu=4, Fedu=4,
+                   Mjob="teacher", studytime=4, failures=0, higher="yes", internet="yes",
+                   schoolsup="no", famsup="yes", goout=2, Dalc=1, Walc=1, absences=0,
                    famrel=5, health=4),
     "risk": dict(TYPICAL, school="MS", sex="M", age=18, address="R", Medu=1, Fedu=1,
                  Mjob="at_home", studytime=1, failures=2, higher="no", internet="no",
