@@ -155,6 +155,14 @@ div.st-key-predict button:hover { background: var(--g800) !important; }
   .gc-stats { grid-template-columns: repeat(2, 1fr); } .gc-foot { flex-direction: column; } .gc-foot > div { max-width: 100% !important; text-align: left !important; }
   [data-testid="stColumn"]:has(.gc-sticky) { position: static; }
 }
+@media (max-width: 640px) {
+  .block-container { width: calc(100% - .8rem) !important; margin: .4rem auto !important; padding: .9rem .5rem !important; border-radius: 22px; }
+  [data-testid="stColumn"]:has(.gc-formmark) { padding: 1.1rem .9rem 1rem; border-radius: 22px; }
+  .st-key-explain { padding: .2rem; }
+  [data-testid="stTabs"] [role="tablist"] { display: flex; width: 100%; box-sizing: border-box; }
+  [data-testid="stTabs"] [role="tab"] { flex: 1 1 0; justify-content: center; padding: .45rem .3rem !important; font-size: .85rem; white-space: nowrap; }
+  .gc-title { font-size: 2.2rem; }
+}
 </style>
 """, unsafe_allow_html=True)
 
